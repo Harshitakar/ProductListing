@@ -37,13 +37,9 @@ class BulkProductSerializer(serializers.Serializer):
         product_instances = []
 
         for product_data in products_data:
-            image_data = product_data.pop('image', None)
-
-            # Handle base64 image if provided
-            if image_data and isinstance(image_data, str) and image_data.startswith('data:image'):
-                format, imgstr = image_data.split(';base64,')
-                ext = format.split('/')[-1]
-                image_file = ContentFile(base64.b64decode(imgstr), name=f"{uuid.uuid4()}.{ext}")
+            # image is already a file from request.FILES
+            image_file = product_data.pop('image', None)
+            if image_file:
                 product_data['image'] = image_file
 
             product_instances.append(Product(**product_data))

@@ -2,7 +2,7 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
-from django.http import HttpResponse
+from django.http import FileResponse
 from openpyxl import Workbook
 from .models import Product
 from .serializers import ProductSerializer, BulkProductSerializer
@@ -55,10 +55,11 @@ class ProductViewSet(viewsets.ModelViewSet):
         ws = wb.active
         ws.title = "Products"
 
-        headers = ['ID', 'Title', 'Description', 'Price', 'Discount', 'SSN', 'Is Active', 'Created On', 'Updated On']
+        headers = ['ID', 'Title', 'Description', 'Price', 'Discount', 'SSN', 'Is Active', 'Created On', 'Updated On', 'Image URL']
         ws.append(headers)
 
         for product in products:
+            image_url = request.build_absolute_uri(product.image.url) if product.image else None
             ws.append([
                 product.id,
                 product.title,
@@ -69,36 +70,37 @@ class ProductViewSet(viewsets.ModelViewSet):
                 product.is_active,
                 product.created_on.strftime('%Y-%m-%d %H:%M:%S'),
                 product.updated_on.strftime('%Y-%m-%d %H:%M:%S'),
+                image_url,
             ])
 
-        # ✅ Use BytesIO buffer
         buffer = BytesIO()
         wb.save(buffer)
         buffer.seek(0)
 
-        # ✅ Create proper HTTP response
-        response = HttpResponse(
-            buffer.getvalue(),
-            content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        return FileResponse(
+            buffer,
+            as_attachment=True,
+            filename='products.xlsx'
         )
-        response['Content-Disposition'] = 'attachment; filename="products.xlsx"'
-        return response
-    
-    @action(detail=False, methods=['post'], permission_classes=[IsAdminOrReadOnly])
+        
+    @action(detail=False, methods=['post'], permission_classes=[IsAdminOrReadOnly], parser_classes=[MultiPartParser, FormParser])
     def bulk_create(self, request):
         products_data = request.data.get('products')
+
         if not products_data:
             return Response({'error': 'No products data provided'}, status=status.HTTP_400_BAD_REQUEST)
 
-        try:
+        # Convert string JSON to Python list if needed
+        if isinstance(products_data, str):
             import json
-            products_data = json.loads(products_data)
-        except Exception:
-            return Response({'error': 'Invalid JSON format for products'}, status=status.HTTP_400_BAD_REQUEST)
+            try:
+                products_data = json.loads(products_data)
+            except Exception:
+                return Response({'error': 'Invalid JSON format for products'}, status=status.HTTP_400_BAD_REQUEST)
 
         # Attach uploaded files dynamically
         for idx, product in enumerate(products_data):
-            image_file = request.FILES.get(f'image_{idx}')
+            image_file = request.FILES.get(f'image_{idx}')  # Must be sent as image_0, image_1, etc.
             if image_file:
                 product['image'] = image_file
 
@@ -112,8 +114,8 @@ class ProductViewSet(viewsets.ModelViewSet):
                 },
                 status=status.HTTP_201_CREATED
             )
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     @action(detail=False, methods=['get'])
     def search(self, request):

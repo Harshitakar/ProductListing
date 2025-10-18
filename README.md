@@ -343,6 +343,7 @@ POST /api/products/bulk_create/
 #### 10. Export Products to Excel
 ```http
 GET /api/products/export/
+Click Send and Download
 ```
 
 **Response:** Excel file download (.xlsx)
@@ -409,52 +410,6 @@ You can set these variables in a `.env` file (see `.env.example`) or export them
 - `is_active` - Active status (Boolean, default True)
 - `created_on` - Creation timestamp (auto)
 - `updated_on` - Last update timestamp (auto)
-
-## Testing the API
-
-### Using cURL
-
-**1. Register a user:**
-```bash
-curl -X POST http://localhost:8000/api/auth/register/ \
-  -H "Content-Type: application/json" \
-  -d '{
-    "username": "testuser2",
-    "email": "test2@example.com",
-    "password": "Test123!",
-    "password2": "Test123!"
-  }'
-```
-
-**2. Login:**
-```bash
-curl -X POST http://localhost:8000/api/auth/login/ \
-  -H "Content-Type: application/json" \
-  -d '{
-    "username": "admin",
-    "password": "admin123"
-  }'
-```
-
-**3. List products (with token):**
-```bash
-curl -X GET http://localhost:8000/api/products/ \
-  -H "Authorization: Bearer <your_access_token>"
-```
-
-**4. Create a product (admin only):**
-```bash
-curl -X POST http://localhost:8000/api/products/ \
-  -H "Authorization: Bearer <admin_access_token>" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "title": "Test Product",
-    "description": "This is a test product",
-    "price": "49.99",
-    "discount": "10.00",
-    "ssn": "TEST-001"
-  }'
-```
 
 ### Using Postman
 

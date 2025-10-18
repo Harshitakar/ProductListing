@@ -141,7 +141,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{access_token}}",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzYwNzk4MDEwLCJpYXQiOjE3NjA3ODAwMTAsImp0aSI6ImZiYWNmYzViMjUxMDQ1M2ZiZGQ3NTk1MTM0OTkxNGY3IiwidXNlcl9pZCI6IjEifQ.ypl6dWYxe7q_whTh83t--H4zcLVeWWbLy-k5wLNy3Kg",
 									"type": "string"
 								}
 							]
@@ -301,7 +301,7 @@
 								},
 								{
 									"key": "ssn",
-									"value": "P1234",
+									"value": "P12344",
 									"type": "text"
 								},
 								{
@@ -347,8 +347,8 @@
 							}
 						],
 						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"title\": \"Updated Product Title\",\n  \"description\": \"Updated product description\",\n  \"price\": \"149.99\",\n  \"discount\": \"15.00\",\n  \"ssn\": \"PROD-UPD-001\",\n  \"is_active\": true\n}"
+							"mode": "formdata",
+							"formdata": []
 						},
 						"url": {
 							"raw": "{{base_url}}/api/products/1/",
@@ -515,7 +515,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzYwNzk1NDk0LCJpYXQiOjE3NjA3Nzc0OTQsImp0aSI6ImNlNTdiZTA2MjQ5NjRkNDY5ODY4MzE3OWE2NjYwNjg4IiwidXNlcl9pZCI6IjEifQ.avTbCc5b5nQc-gf-uuuZ5Xz3A0B_X6xRhq2GVoxwnGk",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzYwNzk4MDEwLCJpYXQiOjE3NjA3ODAwMTAsImp0aSI6ImZiYWNmYzViMjUxMDQ1M2ZiZGQ3NTk1MTM0OTkxNGY3IiwidXNlcl9pZCI6IjEifQ.ypl6dWYxe7q_whTh83t--H4zcLVeWWbLy-k5wLNy3Kg",
 									"type": "string"
 								}
 							]
@@ -523,8 +523,9 @@
 						"method": "POST",
 						"header": [
 							{
-								"key": "Content-Type",
-								"value": "application/json"
+								"key": "Authorization",
+								"value": "Bearer <your_token>",
+								"disabled": true
 							}
 						],
 						"body": {
@@ -532,7 +533,7 @@
 							"formdata": [
 								{
 									"key": "products",
-									"value": "[{\"title\":\"hey\",\"description\":\"High performance laptop\",\"price\":1200,\"discount\":10,\"ssn\":\"PROD00\"},{\"title\":\"Headphones\",\"description\":\"Wireless headphones\",\"price\":300,\"discount\":5,\"ssn\":\"PRO0\"}]",
+									"value": "[\n  {\"title\": \"Product 1\", \"description\": \"Desc 1\", \"price\": 100, \"discount\": 10, \"ssn\": \"SSN001\"},\n  {\"title\": \"Product 2\", \"description\": \"Desc 2\", \"price\": 200, \"discount\": 20, \"ssn\": \"SSN002\"}\n]",
 									"type": "text"
 								},
 								{
@@ -548,10 +549,12 @@
 							]
 						},
 						"url": {
-							"raw": "{{base_url}}/api/products/bulk_create/",
+							"raw": "http://localhost:8000/api/products/bulk_create/",
+							"protocol": "http",
 							"host": [
-								"{{base_url}}"
+								"localhost"
 							],
+							"port": "8000",
 							"path": [
 								"api",
 								"products",
