@@ -1,0 +1,618 @@
+{
+	"info": {
+		"_postman_id": "0171577b-5ff9-4879-b84a-5697eb058286",
+		"name": "Django Product API",
+		"description": "Complete API collection for Django Product Management System with JWT Authentication",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "25906008",
+		"_collection_link": "https://dark-space-368982.postman.co/workspace/Plant-identifier~62be7783-4fc9-441e-ba46-e5d6fc98492d/collection/25906008-0171577b-5ff9-4879-b84a-5697eb058286?action=share&source=collection_link&creator=25906008"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "User Registration",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"newuser\",\n  \"email\": \"newuser@example.com\",\n  \"password\": \"SecurePass123!\",\n  \"password2\": \"SecurePass123!\",\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/register/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"register",
+								""
+							]
+						},
+						"description": "Register a new user. All new users are automatically assigned the 'user' role."
+					},
+					"response": []
+				},
+				{
+					"name": "User Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"access_token\", jsonData.access);",
+									"pm.environment.set(\"refresh_token\", jsonData.refresh);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/login/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login",
+								""
+							]
+						},
+						"description": "Login with username and password. Returns JWT access and refresh tokens. Tokens are automatically saved to environment variables."
+					},
+					"response": []
+				},
+				{
+					"name": "Token Refresh",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.environment.set(\"access_token\", jsonData.access);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/token/refresh/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"token",
+								"refresh",
+								""
+							]
+						},
+						"description": "Refresh the JWT access token using the refresh token."
+					},
+					"response": []
+				}
+			],
+			"description": "User authentication endpoints including registration, login, and token refresh"
+		},
+		{
+			"name": "Products",
+			"item": [
+				{
+					"name": "List All Products",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/products/?page=1&page_size=10",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								""
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "page_size",
+									"value": "10"
+								}
+							]
+						},
+						"description": "Get paginated list of all products. Supports filtering, sorting, and pagination."
+					},
+					"response": []
+				},
+				{
+					"name": "List Products with Filters",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/products/?title=laptop&price_min=100&price_max=2000&ordering=-created_on",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								""
+							],
+							"query": [
+								{
+									"key": "title",
+									"value": "laptop",
+									"description": "Filter by title (case-insensitive)"
+								},
+								{
+									"key": "price_min",
+									"value": "100",
+									"description": "Minimum price"
+								},
+								{
+									"key": "price_max",
+									"value": "2000",
+									"description": "Maximum price"
+								},
+								{
+									"key": "ordering",
+									"value": "-created_on",
+									"description": "Sort by field (prefix with - for descending)"
+								}
+							]
+						},
+						"description": "Get products with filters: title, description, price_min, price_max, is_active, ordering"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Single Product",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/products/1/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"1",
+								""
+							]
+						},
+						"description": "Get details of a single product by ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Product (Admin Only)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzYwNzk1NDk0LCJpYXQiOjE3NjA3Nzc0OTQsImp0aSI6ImNlNTdiZTA2MjQ5NjRkNDY5ODY4MzE3OWE2NjYwNjg4IiwidXNlcl9pZCI6IjEifQ.avTbCc5b5nQc-gf-uuuZ5Xz3A0B_X6xRhq2GVoxwnGk",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "title",
+									"value": "Test",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "Test",
+									"type": "text"
+								},
+								{
+									"key": "price",
+									"value": "10",
+									"type": "text"
+								},
+								{
+									"key": "discount",
+									"value": "10",
+									"type": "text"
+								},
+								{
+									"key": "ssn",
+									"value": "P1234",
+									"type": "text"
+								},
+								{
+									"key": "image",
+									"type": "file",
+									"src": "/C:/Users/admin/Pictures/Saved Pictures/Iphone.jpg"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/products/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								""
+							]
+						},
+						"description": "Create a new product. Requires admin role."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Product - Full (Admin Only)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Updated Product Title\",\n  \"description\": \"Updated product description\",\n  \"price\": \"149.99\",\n  \"discount\": \"15.00\",\n  \"ssn\": \"PROD-UPD-001\",\n  \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/products/1/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"1",
+								""
+							]
+						},
+						"description": "Full update of a product (PUT). All fields required. Admin only."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Product - Partial (Admin Only)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"price\": \"129.99\",\n  \"discount\": \"20.00\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/products/1/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"1",
+								""
+							]
+						},
+						"description": "Partial update of a product (PATCH). Only include fields to update. Admin only."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Product - Soft Delete (Admin Only)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/products/1/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"1",
+								""
+							]
+						},
+						"description": "Soft delete a product (sets is_active to False). Admin only."
+					},
+					"response": []
+				},
+				{
+					"name": "Disable Product (Admin Only)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/products/1/disable/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"1",
+								"disable",
+								""
+							]
+						},
+						"description": "Disable a product (sets is_active to False). Admin only."
+					},
+					"response": []
+				},
+				{
+					"name": "Search Products",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{access_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/products/search/?q=laptop",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"search",
+								""
+							],
+							"query": [
+								{
+									"key": "q",
+									"value": "laptop",
+									"description": "Search keyword"
+								}
+							]
+						},
+						"description": "Search products by keyword in title and description"
+					},
+					"response": []
+				},
+				{
+					"name": "Bulk Create Products (Admin Only)",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzYwNzk1NDk0LCJpYXQiOjE3NjA3Nzc0OTQsImp0aSI6ImNlNTdiZTA2MjQ5NjRkNDY5ODY4MzE3OWE2NjYwNjg4IiwidXNlcl9pZCI6IjEifQ.avTbCc5b5nQc-gf-uuuZ5Xz3A0B_X6xRhq2GVoxwnGk",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "products",
+									"value": "[{\"title\":\"hey\",\"description\":\"High performance laptop\",\"price\":1200,\"discount\":10,\"ssn\":\"PROD00\"},{\"title\":\"Headphones\",\"description\":\"Wireless headphones\",\"price\":300,\"discount\":5,\"ssn\":\"PRO0\"}]",
+									"type": "text"
+								},
+								{
+									"key": "image_0",
+									"type": "file",
+									"src": "/C:/Users/admin/Pictures/Saved Pictures/Iphone.jpg"
+								},
+								{
+									"key": "image_1",
+									"type": "file",
+									"src": "/C:/Users/admin/Pictures/Saved Pictures/Iphone.jpg"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/api/products/bulk_create/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"bulk_create",
+								""
+							]
+						},
+						"description": "Create multiple products in a single request. Admin only."
+					},
+					"response": []
+				},
+				{
+					"name": "Export Products to Excel",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzYwNzk3MTE4LCJpYXQiOjE3NjA3NzkxMTgsImp0aSI6Ijg2YmM2OWRlYzIzOTQ1ODhhZWFhOTY3NjdkNmM5YjIyIiwidXNlcl9pZCI6IjEifQ.AZ1c37-ubcaxePEqydLm62VQ-1eq_CuPnL81dwpKyHs",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/products/export/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"products",
+								"export",
+								""
+							]
+						},
+						"description": "Export all products to an Excel (.xlsx) file"
+					},
+					"response": []
+				}
+			],
+			"description": "All product management endpoints including CRUD operations, search, bulk create, and export"
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "access_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "refresh_token",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
